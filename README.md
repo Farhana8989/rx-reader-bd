@@ -4,7 +4,7 @@
 
 A phone photo of a handwritten prescription goes in. Out comes a list of the medicines it names, each with a confidence score, their generic ingredients, and warnings for any risky drug–drug interactions. When the system isn't sure about a word, it says so instead of guessing.
 
-> 🚧 **Status:** in development. Phases 1–5 and 7–9 are complete; the full pipeline runs end to end. Phase 6 (TrOCR fine-tuning) is ready to run on a GPU. See [PLAN.md](PLAN.md) for the build plan.
+> 🚧 **Status:** in development. All 10 phases are built and the web app runs. Waiting on: the GPU run for Phase 6 (trained model and real accuracy) and the real-world photo test. Read the [write-up](docs/WRITEUP.md). See [PLAN.md](PLAN.md) for the build plan.
 
 > ⚠️ **Research demo, not medical advice.** Always confirm medicines and interactions with a doctor or pharmacist.
 
@@ -139,6 +139,16 @@ Research demo, not medical advice. Always confirm medicines and interactions wit
 
 **Safety checks:** a test set of 20 well-known dangerous combinations (for example warfarin + aspirin, sildenafil + nitroglycerin, clarithromycin + simvastatin), written the way Bangladeshi labels name them. All 20 are caught as Major.
 
+### Web app (Phase 10)
+
+```bash
+pip install -e ".[ml,app]"
+python -m rxreader.app            # upload-a-photo UI on http://127.0.0.1:7860
+python -m rxreader.app --api      # JSON API: POST /read with an image file
+```
+
+Uploads are limited to 10 MB and checked to be real images; photos are processed in memory and not stored. The `space/` folder is ready to deploy as a free [Hugging Face Space](https://huggingface.co/spaces).
+
 ## Tech stack
 
 Python 3.11 · PyTorch · Hugging Face Transformers (TrOCR) · timm (EfficientNet) · OpenCV · PaddleOCR · RapidFuzz · pandas · FastAPI · Gradio · Weights & Biases · Hugging Face Spaces
@@ -150,9 +160,10 @@ rx-reader-bd/
 ├── data/          download instructions and scripts (datasets are git-ignored)
 ├── notebooks/     EDA and experiments
 ├── src/rxreader/  the pipeline, one module per stage
-├── app/           FastAPI backend + Gradio UI
 ├── eval/          metrics, calibration plots, safety test cases
-├── tests/         unit tests
+├── tests/         unit and end-to-end tests
+├── space/         Hugging Face Space (deployable app)
+├── docs/          project write-up
 ├── PLAN.md        the build plan, phase by phase
 └── requirements.txt
 ```

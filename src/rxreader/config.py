@@ -1,8 +1,11 @@
 """Project paths and shared settings, kept in one place."""
 
+import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+# Project root holding data/, models/ and eval/. Set RX_HOME when the package is pip-installed
+# (for example in a Hugging Face Space) so data lives next to the app, not in site-packages.
+ROOT = Path(os.environ.get("RX_HOME") or Path(__file__).resolve().parents[2])
 
 DATA_DIR = ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"

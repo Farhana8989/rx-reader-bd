@@ -29,3 +29,8 @@ wandb/
 Thumbs.db
 .vscode/
 .idea/
+
+# Real prescriptions stay private
+eval/realworld/photos/
+eval/realworld/labels.csv
+eval/realworld/results.csv

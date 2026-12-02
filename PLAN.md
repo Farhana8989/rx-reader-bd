@@ -96,10 +96,16 @@ GPU phases (4, 6, 8) are run as notebooks on a free Kaggle or Colab T4. The resu
 - [ ] PaddleOCR detector vs the OpenCV one, on the bilingual full-page dataset (download by hand from Mendeley Data)
 
 ### Phase 10: App + real-world test + write-up
-- 30–50 real prescriptions collected with consent, personal details blurred
-- FastAPI backend + Gradio UI, deployed on Hugging Face Spaces
-- Clear "research demo, not medical advice" disclaimer
-- README results table, "Where it fails" section with 5 examples, 2-minute demo video
+- [x] `python -m rxreader.app`: Gradio UI (photo or webcam → annotated page, medicines table, interactions, plain-text report) and `--api` FastAPI JSON endpoint; 10 MB limit, real-image check, EXIF rotation, nothing stored
+- [x] Tested in the browser with the real TrOCR model: all 4 medicines and the Major interaction shown
+- [x] `space/`: Hugging Face Space that pip-installs this repo, downloads only the app data (42 MB) and builds the drug table on start; simulated from an empty folder
+- [x] Installable package (`pip install -e ".[ml,app]"`); `RX_HOME` for pip installs; download moved into the package (`--only drugs ddinter`)
+- [x] `python -m rxreader.realworld`: precision, recall, wrong medicines and "not sure" counts on labelled photos; consent-and-blur guide in `eval/realworld/README.md`; photos and labels git-ignored; failure gallery only with `--publish-failures`
+- [x] Disclaimer on every result, in the UI, the API and the CLI
+- [x] Write-up: `docs/WRITEUP.md`; MIT licence for the code (data keeps its own licences)
+- [ ] Create the Hugging Face Space and set `RX_MODEL` (needs Farhana's Hugging Face account)
+- [ ] Collect 30–50 real prescriptions with consent, run the real-world test, fill the "Where it fails" section
+- [ ] Record a 2-minute demo video
 
 ## Conventions
 

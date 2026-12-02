@@ -1,8 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "rxreader"
 version = "0.1.0"
 description = "Handwritten prescription reader and drug interaction checker for Bangladesh"
 requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26", "pandas>=2.2", "pyarrow>=15", "pillow>=10.3", "opencv-python-headless>=4.9",
+    "rapidfuzz>=3.9", "scikit-learn>=1.4",
+]
+
+[project.optional-dependencies]
+ml = ["torch>=2.3", "torchvision>=0.18", "transformers>=4.44,<5", "sentencepiece>=0.2",
+      "protobuf>=4.25", "timm>=1.0"]
+app = ["gradio>=5,<6", "fastapi>=0.111", "python-multipart>=0.0.9", "uvicorn>=0.30"]
+claude = ["anthropic"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

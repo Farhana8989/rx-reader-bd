@@ -31,6 +31,7 @@ One command fetches four of the five datasets (about 140 MB) and verifies RxHand
 
 ```bash
 python data/download.py
+python data/download.py --only drugs ddinter   # just what the app needs
 ```
 
 | Folder | Source used by the script | Files |

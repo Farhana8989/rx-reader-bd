@@ -1,0 +1,1 @@
+rxreader[ml,app] @ git+https://github.com/Farhana8989/rx-reader-bd.git

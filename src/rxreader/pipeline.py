@@ -62,6 +62,7 @@ class Pipeline:
 
     def read(self, image) -> PrescriptionResult:
         gray = preprocess(image)
+        self.last_image = gray  # the cleaned, deskewed page the boxes refer to
         boxes = detect_words(gray)
         crops = [crop(gray, b) for b in boxes]
         guesses_all: list[list[OcrGuess]] = []
