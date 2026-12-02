@@ -32,7 +32,7 @@ The key idea: earlier work treats this as closed-set classification over 78 word
 
 | Stage | Word accuracy |
 | --- | --- |
-| CNN baseline (78 classes) | _coming in Phase 4_ |
+| CNN baseline, EfficientNet-B0 (78 classes, BD Prescription test) | **89.6%** (top-5 96.2%) |
 | TrOCR raw | _Phase 6_ |
 | TrOCR + fuzzy matching | _Phase 7_ |
 | + VLM fallback | _Phase 8_ |
@@ -70,6 +70,21 @@ Datasets are **not** committed to this repo. Download them with `python data/dow
 | Fuzzy matches (all reviewed) | 2 |
 
 Matching tries exact names first, then salt-stripped names and a verified synonym list (34 + 21 entries, each checked against DDInter by a test). Fuzzy matching is a last resort and refuses near-misses that change meaning: "vitamin C" never becomes "vitamin E", and "insulin" never becomes "inulin". Almost all unmatched ingredients are drugs DDInter doesn't list, such as domperidone, etoricoxib and gliclazide, which are common in Bangladesh but not sold in the US. The app will say **"interaction data unavailable"** for these, never "no interactions".
+
+### Baseline (Phase 4, [report](eval/reports/baseline.md))
+
+An ImageNet-pretrained EfficientNet-B0 classifies a word crop into one of the 78 brands. It was trained on a laptop CPU in 93 minutes.
+
+| Test (780 images) | Result |
+| --- | --- |
+| Top-1 accuracy | **89.6%** |
+| Top-5 accuracy | 96.2% |
+| Right generic, even if the brand is wrong | 93.1% |
+| Validation accuracy (best epoch) | 97.2% |
+
+The 7.6-point drop from validation to test suggests the test set's handwriting differs from what the model learned. The hardest brands are look-alikes such as Dinafex/Disopan and Trilock/Tridosil. A fixed-class model also can't read any word outside its 78 classes, which is why the main model reads letters instead (Phase 6).
+
+<p align="center"><img src="eval/figures/baseline_curves.png" alt="Baseline training curves" width="640"></p>
 
 ### Synthetic handwriting (Phase 5)
 

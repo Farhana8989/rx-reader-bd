@@ -3,47 +3,47 @@
   "pretrained": true,
   "input": "64x256 grayscale",
   "device": "cpu",
-  "epochs_run": 1,
-  "best_epoch": 1,
-  "val_accuracy": 0.4231,
-  "test_accuracy": 0.2667,
-  "test_top5_accuracy": 0.4923,
-  "test_macro_f1": 0.2449,
-  "test_generic_accuracy": 0.3551,
+  "epochs_run": 19,
+  "best_epoch": 14,
+  "val_accuracy": 0.9718,
+  "test_accuracy": 0.8962,
+  "test_top5_accuracy": 0.9615,
+  "test_macro_f1": 0.8904,
+  "test_generic_accuracy": 0.9308,
   "test_images": 780,
   "worst_classes": [
     [
-      "Bicozin",
-      0.0
+      "Trilock",
+      0.3
+    ],
+    [
+      "Renova",
+      0.3
+    ],
+    [
+      "Sergel",
+      0.4
+    ],
+    [
+      "Dinafex",
+      0.5
+    ],
+    [
+      "Rivotril",
+      0.5
     ],
     [
       "Beklo",
-      0.0
+      0.7
     ],
     [
-      "Backtone",
-      0.0
+      "Fexo",
+      0.7
     ],
     [
-      "Esonix",
-      0.0
-    ],
-    [
-      "Disopan",
-      0.0
-    ],
-    [
-      "Napa",
-      0.0
-    ],
-    [
-      "Ketocon",
-      0.0
-    ],
-    [
-      "Flexibac",
-      0.0
+      "Fenadin",
+      0.7
     ]
   ],
-  "train_minutes": 4.1
+  "train_minutes": 93.4
 }

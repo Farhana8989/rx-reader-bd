@@ -43,9 +43,11 @@ GPU phases (4, 6, 8) are run as notebooks on a free Kaggle or Colab T4. The resu
 - Result: 83.7% of drug products fully linked, 85.4% product-weighted ingredient coverage, 14/14 handwriting generics. The original "> 90% of generics" target isn't reachable: the remaining drugs are absent from DDInter itself (mostly non-US drugs such as domperidone and etoricoxib). Phase 9 must show "interaction data unavailable" for them.
 
 ### Phase 4: Baseline model
-- EfficientNet-B0 (ImageNet weights) on the 78 classes
-- Stratified split, standard augmentation, early stopping
-- Log accuracy and confusion matrix to W&B
+- [x] `python -m rxreader.baseline`: EfficientNet-B0 (ImageNet weights, 1-channel 64×256 input) on the 78 classes; runs on CPU or GPU
+- [x] Affine, blur and contrast augmentation, one-cycle LR, label smoothing, early stopping on validation accuracy
+- [x] Report with metrics, hardest classes and most-confused pairs (`eval/reports/baseline.md`)
+- Result (CPU, 93 min): **89.6% test accuracy**, 96.2% top-5, macro F1 0.890; 97.2% best validation
+- Note: metrics are written to JSON and a Markdown report rather than W&B, so they live in the repo
 
 ### Phase 5: Synthetic data
 - [x] `python -m rxreader.synth` renders 2,000 real brand names × 10 fonts = 20,000 images (46 MB, ~5 min on a laptop CPU)
