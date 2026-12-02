@@ -56,14 +56,22 @@ GPU phases (4, 6, 8) are run as notebooks on a free Kaggle or Colab T4. The resu
 - Note: no Albumentations needed; everything is Pillow + NumPy
 
 ### Phase 6: Main OCR model
-- Fine-tune `microsoft/trocr-base-handwritten`: synthetic first, then real data
-- Beam search for top-5 guesses with sequence probabilities
-- Metrics: CER, word accuracy, top-5 accuracy, with and without synthetic data
+- [x] `rxreader.ocr_data`: one table of word crops; RxHandBD train split 90/10 into train/val; unreadable `???` labels dropped; test words never seen in training are flagged "unseen"
+- [x] `python -m rxreader.trocr_train`: fine-tune `microsoft/trocr-base-handwritten`, 1 epoch synthetic then 8 epochs real; best checkpoint by validation CER; mixed precision on GPU
+- [x] `rxreader.recognize.Recognizer`: beam search, top-5 readings, each with its share of probability and mean token confidence
+- [x] Metrics: CER, word accuracy, top-5, per dataset and on unseen words; test predictions saved for Phase 7
+- [x] Smoke-tested end to end on CPU (16 images per split), which caught an evaluation crash before any GPU time was spent
+- [x] `notebooks/03_trocr.ipynb`: zero-shot, main run and no-synthetic ablation on a Kaggle T4, then zips the results
+- [ ] Run the notebook on Kaggle and bring back `phase6_results.zip`
 
 ### Phase 7: Drug matcher
-- RapidFuzz over TrOCR's top-5 guesses against all brand names
-- Score = OCR probability × match score × brand popularity
-- Report the accuracy gain over raw OCR
+- [x] `rxreader.matcher.Matcher`: RapidFuzz over all top-5 readings against ~13,900 brand names
+- [x] Score = Σ OCR probability × similarity³ × popularity^0.15 (log-scaled product count only breaks near-ties)
+- [x] Strips doses and form words ("Tab.", "500mg") but keeps brand suffixes ("Napa Extra" ≠ "Napa")
+- [x] Returns None for non-drug words; marks a match confident only with high similarity and a clear margin over the runner-up
+- [x] `python -m rxreader.matcher_eval`: raw OCR vs matched accuracy, top-5, accuracy when confident, false claims on non-brand words
+- Simulated OCR errors (handwriting confusions on real test labels): 35.6% raw → **86.8% matched**, 99.8% accurate when confident, 4.2% of non-brand words wrongly claimed
+- [ ] Re-run on real TrOCR predictions once Phase 6 has run on a GPU
 
 ### Phase 8: Confidence + fallback
 - Temperature scaling, reliability diagram

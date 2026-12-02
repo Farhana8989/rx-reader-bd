@@ -4,7 +4,7 @@
 
 A phone photo of a handwritten prescription goes in. Out comes a list of the medicines it names, each with a confidence score, their generic ingredients, and warnings for any risky drug–drug interactions. When the system isn't sure about a word, it says so instead of guessing.
 
-> 🚧 **Status:** in development. Phases 1–5 (setup, data exploration, drug database, baseline model, synthetic data) are complete. See [PLAN.md](PLAN.md) for the build plan.
+> 🚧 **Status:** in development. Phases 1–5 and 7 (setup, data, drug database, baseline, synthetic data, drug matcher) are complete. Phase 6 (TrOCR fine-tuning) is ready to run on a GPU. See [PLAN.md](PLAN.md) for the build plan.
 
 > ⚠️ **Research demo, not medical advice.** Always confirm medicines and interactions with a doctor or pharmacist.
 
@@ -76,6 +76,19 @@ Matching tries exact names first, then salt-stripped names and a verified synony
 Real handwriting data covers only a few hundred brands, so `python -m rxreader.synth` renders 20,000 images of 2,000 real Bangladeshi brand names in 34 handwriting fonts, with messy-ink effects. TrOCR is pre-trained on these before fine-tuning on real prescriptions (Phase 6).
 
 <p align="center"><img src="eval/figures/synthetic_samples.png" alt="Synthetic handwritten medicine names in different fonts" width="760"></p>
+
+### Drug matcher (Phase 7)
+
+OCR rarely reads a messy word perfectly, so `rxreader.matcher` scores every brand against all five TrOCR readings, weighted by how likely each reading is, with a weak preference for commonly prescribed brands. It returns nothing for words that aren't medicines ("tablet", doses, scribbles), and flags a match as confident only when it's clearly ahead of the runner-up.
+
+| Reading(s) from OCR | Matched brand | Generic |
+| --- | --- | --- |
+| `Nap4`, `Napa`, `Naba` | Napa | Paracetamol |
+| `Rivotnl`, `Rivotril` | Rivotril | Clonazepam |
+| `Tab. Napa Extra 500mg` | Napa Extra | Paracetamol + Caffeine |
+| `tablet` | (not a medicine) | |
+
+On simulated OCR errors, matching lifts brand accuracy from 35.6% to 86.8%. Real numbers will come from the Phase 6 TrOCR predictions.
 
 ## Tech stack
 

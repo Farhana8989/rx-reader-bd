@@ -1,0 +1,11 @@
+{
+  "brand_words": 1487,
+  "raw_ocr_accuracy": 0.3557,
+  "matched_accuracy": 0.8675,
+  "matched_top5_accuracy": 0.9428,
+  "confident_share": 0.5743,
+  "accuracy_when_confident": 0.9977,
+  "non_brand_words": 404,
+  "non_brand_wrongly_confident": 0.0421,
+  "input": "Simulated OCR errors on real test labels (not real TrOCR output)."
+}
