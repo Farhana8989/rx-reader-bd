@@ -1,0 +1,21 @@
+drug_a,drug_b,risk
+Warfarin Sodium,Aspirin,bleeding
+Clarithromycin,Simvastatin,muscle breakdown (rhabdomyolysis)
+Sildenafil Citrate,Glyceryl Trinitrate,severe drop in blood pressure
+Methotrexate,Trimethoprim,bone marrow suppression
+Linezolid,Sertraline Hydrochloride,serotonin syndrome
+Ketoconazole,Simvastatin,muscle breakdown (rhabdomyolysis)
+Spironolactone,Potassium Chloride,dangerously high potassium
+Allopurinol,Azathioprine,bone marrow suppression
+Ciprofloxacin Hydrochloride,Tizanidine Hydrochloride,severe low blood pressure and sedation
+Amiodarone Hydrochloride,Warfarin Sodium,bleeding
+Digoxin,Amiodarone Hydrochloride,digoxin toxicity
+Tramadol Hydrochloride,Sertraline Hydrochloride,serotonin syndrome and seizures
+Clopidogrel Bisulfate,Omeprazole,clopidogrel works less well
+Sildenafil Citrate,Isosorbide Mononitrate,severe drop in blood pressure
+Colchicine,Clarithromycin,colchicine toxicity
+Methotrexate,Ibuprofen,methotrexate toxicity
+Theophylline,Ciprofloxacin Hydrochloride,theophylline toxicity
+Azithromycin Dihydrate,Amiodarone Hydrochloride,dangerous heart rhythm (QT prolongation)
+Carbamazepine,Clarithromycin,carbamazepine toxicity
+Ondansetron Hydrochloride,Escitalopram Oxalate,dangerous heart rhythm (QT prolongation)

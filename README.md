@@ -4,7 +4,7 @@
 
 A phone photo of a handwritten prescription goes in. Out comes a list of the medicines it names, each with a confidence score, their generic ingredients, and warnings for any risky drug–drug interactions. When the system isn't sure about a word, it says so instead of guessing.
 
-> 🚧 **Status:** in development. Phases 1–5, 7 and 8 are complete. Phase 6 (TrOCR fine-tuning) is ready to run on a GPU. See [PLAN.md](PLAN.md) for the build plan.
+> 🚧 **Status:** in development. Phases 1–5 and 7–9 are complete; the full pipeline runs end to end. Phase 6 (TrOCR fine-tuning) is ready to run on a GPU. See [PLAN.md](PLAN.md) for the build plan.
 
 > ⚠️ **Research demo, not medical advice.** Always confirm medicines and interactions with a doctor or pharmacist.
 
@@ -112,6 +112,32 @@ A wrong medicine name is worse than no answer, so every word gets a calibrated c
 <p align="center"><img src="eval/figures/confidence_simulated.png" alt="Reliability diagram and coverage vs accuracy curve" width="760"></p>
 
 The chart above uses simulated OCR errors; the real one comes from the Phase 6 GPU run.
+
+### The full pipeline (Phase 9)
+
+```bash
+python -m rxreader.pipeline photo.jpg                        # add --second-reader qwen or claude
+```
+
+On a synthetic test prescription (real Bangladeshi brands, handwriting fonts, ruled paper, tilted 3°), using the base TrOCR model before fine-tuning:
+
+<p align="center"><img src="eval/examples/synthetic_prescription.png" alt="Synthetic handwritten prescription with Maclar, Simvatin, Napa, Domin and the word tablet" width="620"></p>
+
+```
+MEDICINES
+  Maclar             Clarithromycin
+  Simvatin           Simvastatin
+  Napa               Paracetamol
+  Domin              Domperidone Maleate
+INTERACTIONS
+  MAJOR     clarithromycin + simvastatin
+  LISTED (severity unknown) acetaminophen + clarithromycin
+  LISTED (severity unknown) acetaminophen + simvastatin
+  interaction data unavailable for: domperidone maleate
+Research demo, not medical advice. Always confirm medicines and interactions with a doctor or pharmacist.
+```
+
+**Safety checks:** a test set of 20 well-known dangerous combinations (for example warfarin + aspirin, sildenafil + nitroglycerin, clarithromycin + simvastatin), written the way Bangladeshi labels name them. All 20 are caught as Major.
 
 ## Tech stack
 

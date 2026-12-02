@@ -1,0 +1,11 @@
+MEDICINES
+  Maclar             Clarithromycin
+  Simvatin           Simvastatin
+  Napa               Paracetamol
+  Domin              Domperidone Maleate
+INTERACTIONS
+  MAJOR     clarithromycin + simvastatin
+  LISTED (severity unknown) acetaminophen + clarithromycin
+  LISTED (severity unknown) acetaminophen + simvastatin
+  interaction data unavailable for: domperidone maleate
+Research demo, not medical advice. Always confirm medicines and interactions with a doctor or pharmacist.

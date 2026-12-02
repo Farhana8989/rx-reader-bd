@@ -86,9 +86,14 @@ GPU phases (4, 6, 8) are run as notebooks on a free Kaggle or Colab T4. The resu
 - Note: temperature scaling needs per-token logits; calibrating the combined OCR + matcher signals is more useful here because the decision is about the matched brand, not the raw text
 
 ### Phase 9: Full pipeline
-- PaddleOCR detection on full pages → recognise → match → normalise → interactions
-- `eval/dangerous_pairs.csv` with 20 known dangerous pairs (e.g. warfarin + aspirin, clarithromycin + simvastatin); all must be caught
-- The pipeline never guesses silently: uncertain words are flagged, and interactions still run on confident ones
+- [x] `rxreader.preprocess`: grayscale, shadow removal, denoising, contrast (CLAHE), deskew
+- [x] `rxreader.detect`: OpenCV word detector (adaptive threshold, ruled-line removal, letter-height-aware smearing, speck filter, reading order). Finds all 6 words on 10/10 synthetic test pages
+- [x] `rxreader.interactions`: all DDInter pairs, most severe first; ingredients DDInter lacks are listed as "interaction data unavailable", never "safe"
+- [x] `eval/dangerous_pairs.csv`: 20 known dangerous pairs, written the way Bangladeshi labels write them ("Warfarin Sodium", "Glyceryl Trinitrate"); **all 20 caught as Major** (30 candidates checked, 28 rated Major by DDInter)
+- [x] `python -m rxreader.pipeline photo.jpg`: photo → medicines, "not sure" words, interactions, disclaimer; `--second-reader qwen|claude`; `--json`
+- [x] Safety: uncertain words are never guessed; interactions run only on confident medicines; form/dose-only words are not medicines
+- [x] End-to-end tests with a scripted reader, and a CLI run with the real TrOCR base model on a synthetic page (all 4 medicines and the Major interaction found)
+- [ ] PaddleOCR detector vs the OpenCV one, on the bilingual full-page dataset (download by hand from Mendeley Data)
 
 ### Phase 10: App + real-world test + write-up
 - 30–50 real prescriptions collected with consent, personal details blurred

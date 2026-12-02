@@ -44,9 +44,31 @@ class Interaction:
 
 
 @dataclass
+class WordResult:
+    """What the pipeline decided about one detected word."""
+
+    box: WordBox
+    guesses: list[OcrGuess]
+    status: str  # "accepted", "verified", "corrected", "not_sure" or "not_a_medicine"
+    brand: str | None = None
+    generic: str = ""
+    ingredients: list[str] = field(default_factory=list)
+    confidence: float | None = None  # calibrated P(correct); None until Phase 8 is fitted
+    candidates: list[str] = field(default_factory=list)  # for "not_sure": what it might be
+
+
+@dataclass
 class PrescriptionResult:
     """Everything the pipeline returns for one photo."""
 
-    medicines: list[DrugMatch] = field(default_factory=list)
-    uncertain_words: list[list[OcrGuess]] = field(default_factory=list)
+    words: list[WordResult] = field(default_factory=list)
     interactions: list[Interaction] = field(default_factory=list)
+    interaction_data_unavailable: list[str] = field(default_factory=list)
+
+    @property
+    def medicines(self) -> list[WordResult]:
+        return [w for w in self.words if w.status in ("accepted", "verified", "corrected")]
+
+    @property
+    def uncertain_words(self) -> list[WordResult]:
+        return [w for w in self.words if w.status == "not_sure"]
