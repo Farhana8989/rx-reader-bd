@@ -1,0 +1,84 @@
+# Rx Reader BD
+
+**Reading doctors' handwritten prescriptions in Bangladesh, and flagging dangerous drug combinations.**
+
+A phone photo of a handwritten prescription goes in. Out comes a list of the medicines it names, each with a confidence score, their generic ingredients, and warnings for any risky drug–drug interactions. When the system isn't sure about a word, it says so instead of guessing.
+
+> 🚧 **Status:** in development. Phase 1 (project setup) is complete. See [PLAN.md](PLAN.md) for the build plan.
+
+> ⚠️ **Research demo, not medical advice.** Always confirm medicines and interactions with a doctor or pharmacist.
+
+## The problem
+
+Handwritten prescriptions are hard to read, for patients and sometimes for pharmacists too. A misread medicine name can mean the wrong drug, and patients rarely know whether two prescribed medicines interact badly.
+
+## How it works
+
+```
+Phone photo
+  → [1] Preprocess     deskew, denoise, contrast (OpenCV)
+  → [2] Detect words   PaddleOCR text detector
+  → [3] Read words     fine-tuned TrOCR → top-5 guesses + probabilities
+  → [4] Match drugs    RapidFuzz against ~20k Bangladeshi brand names
+  → [5] Confidence     accept / ask a vision-language model / "Not sure"
+  → [6] Normalise      brand → generic(s), split combinations
+  → [7] Interactions   DDInter lookup on every generic pair
+  → [8] Output         medicines + confidence + Major / Moderate / Minor warnings
+```
+
+The key idea: earlier work treats this as closed-set classification over 78 words. Rx Reader BD treats it as **open-vocabulary recognition**. The OCR reads letters, and the result is matched against every brand sold in Bangladesh, so it can handle medicines it never saw in training.
+
+## Results
+
+| Stage | Word accuracy |
+| --- | --- |
+| CNN baseline (78 classes) | _coming in Phase 4_ |
+| TrOCR raw | _Phase 6_ |
+| TrOCR + fuzzy matching | _Phase 7_ |
+| + VLM fallback | _Phase 8_ |
+| Real-world set (own photos) | _Phase 10_ |
+
+## Data
+
+| Layer | Dataset | Use | License |
+| --- | --- | --- | --- |
+| Handwriting | Doctor's Handwritten Prescription BD (Kaggle `mamun1113/doctors-handwritten-prescription-bd-dataset`) | 4,680 word images, 78 classes, brand + generic labels | ODbL v1.0 |
+| Handwriting | RxHandBD (Mendeley Data, DOI 10.17632/dsb5r6vskg.3) | 5,578 word images, train/test split | see source |
+| Full pages | Image-to-Text Bilingual Dataset from Medical Prescriptions (Mendeley Data) | End-to-end pipeline test | see source |
+| Drugs | Medicine-Dataset-of-Bangladesh (Hugging Face `ArnobBot/Medicine-Dataset-of-Bangladesh`) | Brand → generic table | MIT |
+| Interactions | DDInter 2.0 (ddinter2.scbdd.com) | 302,516 drug–drug interactions with mechanisms | CC BY-NC-SA 4.0 (non-commercial) |
+
+Datasets are **not** committed to this repo. See [data/README.md](data/README.md) for download steps.
+
+## Tech stack
+
+Python 3.11 · PyTorch · Hugging Face Transformers (TrOCR) · timm (EfficientNet) · OpenCV · PaddleOCR · RapidFuzz · pandas · FastAPI · Gradio · Weights & Biases · Hugging Face Spaces
+
+## Project structure
+
+```
+rx-reader-bd/
+├── data/          download instructions and scripts (datasets are git-ignored)
+├── notebooks/     EDA and experiments
+├── src/rxreader/  the pipeline, one module per stage
+├── app/           FastAPI backend + Gradio UI
+├── eval/          metrics, calibration plots, safety test cases
+├── tests/         unit tests
+├── PLAN.md        the build plan, phase by phase
+└── requirements.txt
+```
+
+## Run it locally
+
+```bash
+git clone https://github.com/Farhana8989/rx-reader-bd.git
+cd rx-reader-bd
+python -m venv .venv
+.venv\Scripts\activate        # Windows  (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+python -m pytest
+```
+
+## Author
+
+**Farhana Akter** · [Portfolio](https://farhana8989.github.io) · [LinkedIn](https://www.linkedin.com/in/farhana-akter-nusrat)

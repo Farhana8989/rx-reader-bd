@@ -1,0 +1,14 @@
+# Training and inference models. Used in Phases 4, 5, 6, 8 and 9.
+-r requirements.txt
+torch>=2.3
+torchvision>=0.18
+transformers>=4.42
+datasets>=2.20
+accelerate>=0.31
+timm>=1.0
+albumentations>=1.4
+evaluate>=0.4
+jiwer>=3.0
+wandb>=0.17
+bitsandbytes>=0.43
+paddleocr>=2.8

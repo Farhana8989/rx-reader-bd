@@ -1,0 +1,13 @@
+[project]
+name = "rxreader"
+version = "0.1.0"
+description = "Handwritten prescription reader and drug interaction checker for Bangladesh"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

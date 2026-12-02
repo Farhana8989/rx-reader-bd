@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Data and models (never commit)
+data/raw/
+data/processed/
+data/synthetic/
+models/
+checkpoints/
+wandb/
+*.pt
+*.pth
+*.safetensors
+*.onnx
+
+# Secrets
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
