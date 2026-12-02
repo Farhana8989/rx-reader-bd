@@ -1,0 +1,197 @@
+"""Build the clean Bangladesh drug table and link it to DDInter (Phase 3).
+
+Usage:
+    python -m rxreader.drugdb
+
+Writes:
+    data/processed/drugs.parquet        one row per product (brand + strength + form)
+    data/processed/brands.parquet       one row per brand name, with popularity
+    data/processed/ingredients.parquet  every ingredient name and its DDInter match
+    eval/reports/ddinter_match.md       match rates and what is still unmatched
+    eval/reports/ddinter_unmatched.csv  unmatched ingredients, most common first
+    eval/reports/ddinter_fuzzy.csv      fuzzy matches, for manual review
+"""
+
+from __future__ import annotations
+
+import glob
+from pathlib import Path
+
+import pandas as pd
+
+from . import config
+from .normalize import DDInterIndex, split_generic
+
+REPORTS = config.EVAL_DIR / "reports"
+
+# Product groups DDInter does not cover; reported separately, not counted as misses.
+NON_DRUG_PATTERNS = (
+    r"vaccine|multivitamin|multimineral|vitamin & mineral|probiotic|solution|"
+    r"rehydration|amino acid|immunoglobulin|antivenom|antiserum|toxoid|"
+    r"water for injection|dextrose|glucose|saline|electrolyte|lubricant|"
+    r"disinfectant|antiseptic|surgical|herbal|"
+    # nutrient blends written without "+", e.g. "vitamin c vitamin e lutein copper zinc"
+    r"vitamin\b.*\bvitamin\b|vitamin b\d+\W+b\d+|vitamin b complex|\bvitamin [a-z]\d* & "
+)
+
+
+def load_ddinter() -> tuple[pd.DataFrame, list[str]]:
+    files = sorted(glob.glob(str(config.DDINTER_DIR / "*.csv")))
+    if not files:
+        raise SystemExit("DDInter files missing. Run: python data/download.py")
+    dd = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    names = pd.concat([dd.Drug_A, dd.Drug_B]).dropna().str.lower().unique().tolist()
+    return dd, names
+
+
+def load_products() -> pd.DataFrame:
+    med = pd.read_csv(config.MEDICINE_BD_DIR / "medicine.csv")
+    med = med.rename(columns={
+        "brand id": "brand_id", "brand name": "brand", "dosage form": "form",
+        "package container": "package", "Package Size": "package_size",
+    })
+    med["brand"] = med.brand.astype(str).str.strip()
+    med["generic"] = med.generic.fillna("").astype(str).str.strip()
+    med["brand_key"] = med.brand.str.lower()
+    med["ingredients"] = med.generic.map(split_generic)
+    med["is_combination"] = med.ingredients.map(len) > 1
+    med["non_drug"] = (med.type.eq("herbal")
+                       | med.generic.str.lower().str.contains(NON_DRUG_PATTERNS, regex=True))
+    return med[["brand_id", "brand", "brand_key", "generic", "ingredients", "is_combination",
+                "strength", "form", "manufacturer", "type", "non_drug"]]
+
+
+def match_ingredients(products: pd.DataFrame, index: DDInterIndex) -> pd.DataFrame:
+    exploded = products[["ingredients", "non_drug"]].explode("ingredients").dropna()
+    counts = (exploded.groupby("ingredients")
+              .agg(products=("non_drug", "size"), non_drug=("non_drug", "all"))
+              .reset_index().rename(columns={"ingredients": "ingredient"}))
+    m = counts.ingredient.map(index.match)
+    counts["ddinter_name"] = m.map(lambda x: x.ddinter_name)
+    counts["method"] = m.map(lambda x: x.method)
+    counts["score"] = m.map(lambda x: x.score)
+    return counts.sort_values("products", ascending=False, ignore_index=True)
+
+
+def attach_matches(products: pd.DataFrame, ing: pd.DataFrame) -> pd.DataFrame:
+    lookup = dict(zip(ing.ingredient, ing.ddinter_name))
+    products = products.copy()
+    products["ddinter_names"] = products.ingredients.map(
+        lambda xs: [lookup.get(x) for x in xs])
+    products["fully_matched"] = products.ddinter_names.map(
+        lambda xs: bool(xs) and all(x is not None for x in xs))
+    return products
+
+
+def build_brands(products: pd.DataFrame) -> pd.DataFrame:
+    """One row per brand. Popularity = number of products (strengths x forms) under it."""
+    g = products.groupby("brand_key")
+    brands = g.agg(
+        brand=("brand", "first"),
+        generic=("generic", lambda s: s.mode().iat[0]),
+        ingredients=("ingredients", "first"),
+        ddinter_names=("ddinter_names", "first"),
+        manufacturers=("manufacturer", "nunique"),
+        products=("brand", "size"),
+    ).reset_index()
+    brands["popularity"] = brands.products / brands.products.max()
+    return brands
+
+
+def report(products: pd.DataFrame, ing: pd.DataFrame, hand_generics: list[str]) -> str:
+    drug_ing = ing[~ing.non_drug]
+    rate = lambda df: (df.method != "none").mean()  # noqa: E731
+    w_rate = lambda df: df.products[df.method != "none"].sum() / df.products.sum()  # noqa: E731
+    drug_products = products[~products.non_drug]
+    by_method = drug_ing.method.value_counts().reindex(["exact", "normalized", "fuzzy", "none"],
+                                                       fill_value=0)
+    lines = [
+        "# DDInter match report (Phase 3)",
+        "",
+        "Generated by `python -m rxreader.drugdb`.",
+        "",
+        "## Summary",
+        "",
+        "| Measure | Value |",
+        "| --- | --- |",
+        f"| Products | {len(products):,} ({products.non_drug.sum():,} herbal, vaccine, vitamin blend or solution, not covered by DDInter) |",
+        f"| Unique brand names | {products.brand_key.nunique():,} |",
+        f"| Combination products | {products.is_combination.mean():.1%} |",
+        f"| Distinct drug ingredients | {len(drug_ing):,} |",
+        f"| **Drug ingredients matched to DDInter** | **{rate(drug_ing):.1%}** |",
+        f"| Matched, weighted by number of products | {w_rate(drug_ing):.1%} |",
+        f"| Drug products with every ingredient matched | {drug_products.fully_matched.mean():.1%} |",
+        f"| Match method: exact / normalized / fuzzy / none | {by_method['exact']} / {by_method['normalized']} / {by_method['fuzzy']} / {by_method['none']} |",
+        "",
+        "## Handwriting dataset generics",
+        "",
+        "| Generic label | DDInter name |",
+        "| --- | --- |",
+    ]
+    idx_lookup = dict(zip(ing.ingredient, ing.ddinter_name))
+    for g in hand_generics:
+        parts = split_generic(g)
+        names = [idx_lookup.get(p) or "—" for p in parts]
+        lines.append(f"| {g} | {', '.join(str(n) for n in names)} |")
+    top_missing = drug_ing[drug_ing.method == "none"].head(25)
+    lines += [
+        "", "## Why the rest don't match", "",
+        "Almost all unmatched ingredients are drugs that DDInter does not list at all, "
+        "mostly medicines sold in South Asia or Europe but not the US (domperidone, "
+        "etoricoxib, aceclofenac, gliclazide, flucloxacillin). An audit of every unmatched "
+        "ingredient against DDInter names found only vaccines, biologics and a handful of "
+        "low-volume products sharing a word with a DDInter entry.",
+        "",
+        "**Safety rule for Phase 9:** an ingredient with no DDInter match is reported as "
+        "\"interaction data unavailable\", never as \"no interactions\".",
+        "", "## Most common unmatched drug ingredients", "",
+        "| Ingredient | Products |", "| --- | --- |"]
+    lines += [f"| {r.ingredient} | {r.products} |" for r in top_missing.itertuples()]
+    lines += ["", "Full lists: `ddinter_unmatched.csv`, and `ddinter_fuzzy.csv` for review.", ""]
+    return "\n".join(lines)
+
+
+def hand_generic_labels() -> list[str]:
+    try:
+        df = pd.read_parquet(config.BD_PRESCRIPTION_DIR / "train.parquet",
+                             columns=["generic_name"])
+        return sorted(df.generic_name.unique())
+    except FileNotFoundError:
+        return []
+
+
+def main() -> None:
+    _, names = load_ddinter()
+    index = DDInterIndex(names)
+    products = load_products()
+    ing = match_ingredients(products, index)
+    hand = hand_generic_labels()
+    # make sure the handwriting generics are in the ingredient table too
+    extra = sorted({p for g in hand for p in split_generic(g)} - set(ing.ingredient))
+    if extra:
+        m = [index.match(x) for x in extra]
+        ing = pd.concat([ing, pd.DataFrame({
+            "ingredient": extra, "products": 0, "non_drug": False,
+            "ddinter_name": [x.ddinter_name for x in m], "method": [x.method for x in m],
+            "score": [x.score for x in m]})], ignore_index=True)
+    products = attach_matches(products, ing)
+    brands = build_brands(products)
+
+    config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    products.to_parquet(config.PROCESSED_DIR / "drugs.parquet", index=False)
+    brands.to_parquet(config.PROCESSED_DIR / "brands.parquet", index=False)
+    ing.to_parquet(config.PROCESSED_DIR / "ingredients.parquet", index=False)
+
+    drug_ing = ing[~ing.non_drug]
+    drug_ing[drug_ing.method == "none"][["ingredient", "products"]].to_csv(
+        REPORTS / "ddinter_unmatched.csv", index=False)
+    ing[ing.method == "fuzzy"][["ingredient", "ddinter_name", "score", "products"]].to_csv(
+        REPORTS / "ddinter_fuzzy.csv", index=False)
+    text = report(products, ing, hand)
+    Path(REPORTS / "ddinter_match.md").write_text(text, encoding="utf-8")
+    print(text)
+
+
+if __name__ == "__main__":
+    main()

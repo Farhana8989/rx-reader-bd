@@ -22,7 +22,7 @@ data/
 | `rxhandbd/` | Mendeley Data, DOI `10.17632/dsb5r6vskg.3` | 5,578 word crops, 4,463 train / 1,115 test, labels CSV per split |
 | `bilingual_pages/` | Mendeley Data: "Image-to-Text Bilingual Dataset from Medical Prescriptions" | Full pages with Bangla + English transcriptions |
 | `medicine_bd/` | Hugging Face: `ArnobBot/Medicine-Dataset-of-Bangladesh` | `medicine.csv`, `generic.csv`, `indication.csv`, `manufacturer.csv`. MIT |
-| `ddinter/` | https://ddinter.scbdd.com (Download page) | 170,221 drug pairs with severity levels. DDInter 2.0 (ddinter2.scbdd.com) adds mechanism and management text. CC BY-NC-SA 4.0, non-commercial only |
+| `ddinter/` | https://ddinter.scbdd.com (Download page) | 234,981 drug pairs with severity levels across 14 ATC-group files (the page links only 9; the script fetches all 14). CC BY-NC-SA 4.0, non-commercial only |
 
 ## Download
 
@@ -37,7 +37,7 @@ python data/download.py
 | `bd_prescription/` | Hugging Face Parquet mirror of the Kaggle set (`lance-format/handwriting-ocr`) | `train/validation/test.parquet`; images are PNG bytes in the `image` column |
 | `rxhandbd/` | Mendeley Data public file `RxHandBD-ML.zip` (SHA-256 checked) | `RxHandBD-ML/Train_Set`, `Test_Set`, `Train_Label.csv`, `Test_Label.csv` |
 | `medicine_bd/` | Hugging Face `ArnobBot/Medicine-Dataset-of-Bangladesh` | 6 CSVs |
-| `ddinter/` | DDInter public downloads, one CSV per ATC group (A, B, D, H, L, M, P, R, V) | columns `DDInterID_A, Drug_A, DDInterID_B, Drug_B, Level` |
+| `ddinter/` | DDInter public downloads, one CSV per ATC group (A, B, C, D, G, H, J, L, M, N, P, R, S, V) | columns `DDInterID_A, Drug_A, DDInterID_B, Drug_B, Level` |
 
 The bilingual full-page dataset is downloaded by hand from Mendeley Data; it's needed only in Phase 9.
 

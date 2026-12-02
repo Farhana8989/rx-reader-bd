@@ -35,10 +35,12 @@ GPU phases (4, 6, 8) are run as notebooks on a free Kaggle or Colab T4. The resu
 - [ ] Bilingual full-page dataset: download by hand before Phase 9
 
 ### Phase 3: Drug database cleaning
-- Merge the medicine CSVs into `data/processed/drugs.parquet`: brand, generic, strength, form, manufacturer
-- Split combination generics ("Paracetamol + Caffeine") into ingredient lists
-- Normalise names (lowercase, drop salt suffixes like "hydrochloride", synonym map) and match them to DDInter
-- Report the match rate and the unmatched list
+- [x] `python -m rxreader.drugdb` builds `drugs.parquet` (products), `brands.parquet` (with popularity for Phase 7) and `ingredients.parquet`
+- [x] Split combination generics ("Paracetamol + Caffeine") into ingredient lists
+- [x] Normalise names (spelling, salt words, verified synonym map) and match them to DDInter; strict, meaning-preserving fuzzy fallback
+- [x] Report: `eval/reports/ddinter_match.md`, plus unmatched and fuzzy lists for review
+- [x] Found and fetched the 5 DDInter files missing from the download page (C, G, J, N, S)
+- Result: 83.7% of drug products fully linked, 85.4% product-weighted ingredient coverage, 14/14 handwriting generics. The original "> 90% of generics" target isn't reachable: the remaining drugs are absent from DDInter itself (mostly non-US drugs such as domperidone and etoricoxib). Phase 9 must show "interaction data unavailable" for them.
 
 ### Phase 4: Baseline model
 - EfficientNet-B0 (ImageNet weights) on the 78 classes

@@ -32,7 +32,8 @@ RXHANDBD_URL = (
 )
 RXHANDBD_SHA256 = "c6371c0a3a89301c0b6b2eac1d2d49f6f3d8e559a7a71b338655dde0a6a63b51"
 DDINTER_URL = "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_{code}.csv"
-DDINTER_CODES = ["A", "B", "D", "H", "L", "M", "P", "R", "V"]
+# One file per ATC group. The download page links only some of them; all 14 exist.
+DDINTER_CODES = ["A", "B", "C", "D", "G", "H", "J", "L", "M", "N", "P", "R", "S", "V"]
 
 
 def fetch(url: str, dest: Path) -> Path:
