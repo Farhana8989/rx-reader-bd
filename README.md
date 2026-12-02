@@ -4,7 +4,7 @@
 
 A phone photo of a handwritten prescription goes in. Out comes a list of the medicines it names, each with a confidence score, their generic ingredients, and warnings for any risky drug–drug interactions. When the system isn't sure about a word, it says so instead of guessing.
 
-> 🚧 **Status:** in development. Phases 1–3 (setup, data exploration, drug database) are complete. See [PLAN.md](PLAN.md) for the build plan.
+> 🚧 **Status:** in development. Phases 1–5 (setup, data exploration, drug database, baseline model, synthetic data) are complete. See [PLAN.md](PLAN.md) for the build plan.
 
 > ⚠️ **Research demo, not medical advice.** Always confirm medicines and interactions with a doctor or pharmacist.
 
@@ -70,6 +70,12 @@ Datasets are **not** committed to this repo. Download them with `python data/dow
 | Fuzzy matches (all reviewed) | 2 |
 
 Matching tries exact names first, then salt-stripped names and a verified synonym list (34 + 21 entries, each checked against DDInter by a test). Fuzzy matching is a last resort and refuses near-misses that change meaning: "vitamin C" never becomes "vitamin E", and "insulin" never becomes "inulin". Almost all unmatched ingredients are drugs DDInter doesn't list, such as domperidone, etoricoxib and gliclazide, which are common in Bangladesh but not sold in the US. The app will say **"interaction data unavailable"** for these, never "no interactions".
+
+### Synthetic handwriting (Phase 5)
+
+Real handwriting data covers only a few hundred brands, so `python -m rxreader.synth` renders 20,000 images of 2,000 real Bangladeshi brand names in 34 handwriting fonts, with messy-ink effects. TrOCR is pre-trained on these before fine-tuning on real prescriptions (Phase 6).
+
+<p align="center"><img src="eval/figures/synthetic_samples.png" alt="Synthetic handwritten medicine names in different fonts" width="760"></p>
 
 ## Tech stack
 

@@ -11,6 +11,7 @@ data/
 │   ├── medicine_bd/       Medicine-Dataset-of-Bangladesh (Hugging Face)
 │   └── ddinter/           DDInter 2.0 downloads
 ├── processed/             cleaned tables (Phase 3)
+├── fonts/                 handwriting fonts + licences (Phase 5)
 └── synthetic/             generated handwriting images (Phase 5)
 ```
 
@@ -38,6 +39,8 @@ python data/download.py
 | `rxhandbd/` | Mendeley Data public file `RxHandBD-ML.zip` (SHA-256 checked) | `RxHandBD-ML/Train_Set`, `Test_Set`, `Train_Label.csv`, `Test_Label.csv` |
 | `medicine_bd/` | Hugging Face `ArnobBot/Medicine-Dataset-of-Bangladesh` | 6 CSVs |
 | `ddinter/` | DDInter public downloads, one CSV per ATC group (A, B, C, D, G, H, J, L, M, N, P, R, S, V) | columns `DDInterID_A, Drug_A, DDInterID_B, Drug_B, Level` |
+
+The script also downloads 34 handwriting-style fonts (32 Google Fonts families, OFL / Apache 2.0) with their licence files into `fonts/`, for the synthetic data in Phase 5.
 
 The bilingual full-page dataset is downloaded by hand from Mendeley Data; it's needed only in Phase 9.
 

@@ -9,6 +9,7 @@ RAW_DIR = DATA_DIR / "raw"
 PROCESSED_DIR = DATA_DIR / "processed"
 SYNTHETIC_DIR = DATA_DIR / "synthetic"
 MODELS_DIR = ROOT / "models"
+FONTS_DIR = DATA_DIR / "fonts"
 EVAL_DIR = ROOT / "eval"
 
 # Raw dataset folders (see data/README.md)

@@ -1,0 +1,49 @@
+{
+  "model": "efficientnet_b0",
+  "pretrained": true,
+  "input": "64x256 grayscale",
+  "device": "cpu",
+  "epochs_run": 1,
+  "best_epoch": 1,
+  "val_accuracy": 0.4231,
+  "test_accuracy": 0.2667,
+  "test_top5_accuracy": 0.4923,
+  "test_macro_f1": 0.2449,
+  "test_generic_accuracy": 0.3551,
+  "test_images": 780,
+  "worst_classes": [
+    [
+      "Bicozin",
+      0.0
+    ],
+    [
+      "Beklo",
+      0.0
+    ],
+    [
+      "Backtone",
+      0.0
+    ],
+    [
+      "Esonix",
+      0.0
+    ],
+    [
+      "Disopan",
+      0.0
+    ],
+    [
+      "Napa",
+      0.0
+    ],
+    [
+      "Ketocon",
+      0.0
+    ],
+    [
+      "Flexibac",
+      0.0
+    ]
+  ],
+  "train_minutes": 4.1
+}

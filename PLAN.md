@@ -48,9 +48,12 @@ GPU phases (4, 6, 8) are run as notebooks on a free Kaggle or Colab T4. The resu
 - Log accuracy and confusion matrix to W&B
 
 ### Phase 5: Synthetic data
-- Render ~2,000 brand names in 20+ handwriting-style fonts
-- Augment: blur, rotation, ink noise, paper texture
-- Save ~20,000 images and a labels CSV
+- [x] `python -m rxreader.synth` renders 2,000 real brand names × 10 fonts = 20,000 images (46 MB, ~5 min on a laptop CPU)
+- [x] Vocabulary: all 78 handwriting-set brands + every RxHandBD training word that is a real brand + the most common brands
+- [x] 34 handwriting fonts (32 Google Fonts families, OFL / Apache 2.0), fetched by `data/download.py` with their licences
+- [x] Realism: case changes, doses and forms ("Tab", "500mg"), per-letter baseline and spacing jitter, slant, squeeze, rotation, stroke width, paper texture and gradient, ruled lines, blur, low-resolution resampling, JPEG artefacts
+- [x] Legibility guard: thin script fonts are rendered larger and never thinned; faint words are thickened. A test renders every font
+- Note: no Albumentations needed; everything is Pillow + NumPy
 
 ### Phase 6: Main OCR model
 - Fine-tune `microsoft/trocr-base-handwritten`: synthetic first, then real data

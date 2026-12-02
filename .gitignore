@@ -12,6 +12,7 @@ venv/
 data/raw/
 data/processed/
 data/synthetic/
+data/fonts/
 models/
 checkpoints/
 wandb/
