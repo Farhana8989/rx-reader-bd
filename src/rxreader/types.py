@@ -18,7 +18,8 @@ class OcrGuess:
     """One reading of a word crop and its probability."""
 
     text: str
-    prob: float
+    prob: float  # share among the top-k readings
+    conf: float = 1.0  # geometric-mean token probability of this reading
 
 
 @dataclass

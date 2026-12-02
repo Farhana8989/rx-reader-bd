@@ -2,7 +2,9 @@
 -r requirements.txt
 torch>=2.3
 torchvision>=0.18
-transformers>=4.42
+transformers>=4.44,<5
+sentencepiece>=0.2
+protobuf>=4.25
 datasets>=2.20
 accelerate>=0.31
 timm>=1.0
