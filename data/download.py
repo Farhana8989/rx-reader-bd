@@ -1,0 +1,93 @@
+"""Download the public datasets into data/raw/ (Phase 2).
+
+Usage:
+    python data/download.py
+
+Downloads:
+  - Doctor's Handwritten Prescription BD (Parquet mirror on Hugging Face)
+  - RxHandBD (Mendeley Data, checksum-verified)
+  - Medicine-Dataset-of-Bangladesh (Hugging Face)
+  - DDInter drug-drug interactions (one CSV per ATC group)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import sys
+import urllib.parse
+import urllib.request
+import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from rxreader import config  # noqa: E402
+
+HF = "https://huggingface.co"
+BD_PARQUET = HF + "/api/datasets/lance-format/handwriting-ocr/parquet/default/{split}/0.parquet"
+MEDICINE_FILES = ["medicine", "generic", "indication", "manufacturer", "drug class", "dosage form"]
+MEDICINE_URL = HF + "/datasets/ArnobBot/Medicine-Dataset-of-Bangladesh/resolve/main/{name}.csv"
+RXHANDBD_URL = (
+    "https://data.mendeley.com/public-files/datasets/dsb5r6vskg/files/"
+    "98acd360-ba4c-45d0-b614-5d66f4deee47/file_downloaded"
+)
+RXHANDBD_SHA256 = "c6371c0a3a89301c0b6b2eac1d2d49f6f3d8e559a7a71b338655dde0a6a63b51"
+DDINTER_URL = "https://ddinter.scbdd.com/static/media/download/ddinter_downloads_code_{code}.csv"
+DDINTER_CODES = ["A", "B", "D", "H", "L", "M", "P", "R", "V"]
+
+
+def fetch(url: str, dest: Path) -> Path:
+    if dest.exists() and dest.stat().st_size > 0:
+        print(f"  skip  {dest.relative_to(config.ROOT)}")
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    print(f"  get   {dest.relative_to(config.ROOT)}")
+    req = urllib.request.Request(url, headers={"User-Agent": "rx-reader-bd-downloader"})
+    with urllib.request.urlopen(req, timeout=300) as r, open(dest, "wb") as f:
+        while chunk := r.read(1 << 20):
+            f.write(chunk)
+    return dest
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while chunk := f.read(1 << 20):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def main() -> None:
+    print("Doctor's Handwritten Prescription BD")
+    for split in ["train", "validation", "test"]:
+        fetch(BD_PARQUET.format(split=split), config.BD_PRESCRIPTION_DIR / f"{split}.parquet")
+
+    print("Medicine-Dataset-of-Bangladesh")
+    for name in MEDICINE_FILES:
+        url = MEDICINE_URL.format(name=urllib.parse.quote(name))
+        fetch(url, config.MEDICINE_BD_DIR / f"{name}.csv")
+
+    print("DDInter")
+    for code in DDINTER_CODES:
+        fetch(DDINTER_URL.format(code=code), config.DDINTER_DIR / f"ddinter_downloads_code_{code}.csv")
+
+    print("RxHandBD")
+    if (config.RXHANDBD_DIR / "RxHandBD-ML" / "Train_Label.csv").exists():
+        print("  skip  already extracted")
+    else:
+        z = fetch(RXHANDBD_URL, config.RXHANDBD_DIR / "RxHandBD-ML.zip")
+        if sha256(z) != RXHANDBD_SHA256:
+            z.unlink()
+            raise SystemExit("RxHandBD checksum mismatch; the download was removed.")
+        with zipfile.ZipFile(z) as zf:
+            for member in zf.namelist():
+                target = (config.RXHANDBD_DIR / member).resolve()
+                if not target.is_relative_to(config.RXHANDBD_DIR.resolve()):
+                    raise SystemExit(f"Unsafe path in zip: {member}")
+            zf.extractall(config.RXHANDBD_DIR)
+        z.unlink()
+
+    print("Done. The bilingual full-page dataset is downloaded by hand (needed in Phase 9).")
+
+
+if __name__ == "__main__":
+    main()

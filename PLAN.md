@@ -28,9 +28,11 @@ GPU phases (4, 6, 8) are run as notebooks on a free Kaggle or Colab T4. The resu
 - [x] Smoke test that imports every module
 
 ### Phase 2: Data collection + EDA
-- Download the four datasets into `data/raw/` (see `data/README.md`)
-- Notebook `notebooks/01_eda.ipynb`: images per class, image sizes, label format, sample grid
-- Check brand ↔ generic labels in the handwriting set against the drug table
+- [x] `data/download.py` downloads four datasets into `data/raw/` with one command
+- [x] Notebook `notebooks/01_eda.ipynb`: images per class, image sizes, label format, sample grids
+- [x] Check brand ↔ generic labels in the handwriting set against the drug table
+- [x] Findings table at the end of the notebook; figures in `eval/figures/`
+- [ ] Bilingual full-page dataset: download by hand before Phase 9
 
 ### Phase 3: Drug database cleaning
 - Merge the medicine CSVs into `data/processed/drugs.parquet`: brand, generic, strength, form, manufacturer

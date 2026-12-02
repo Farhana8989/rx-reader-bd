@@ -4,7 +4,7 @@
 
 A phone photo of a handwritten prescription goes in. Out comes a list of the medicines it names, each with a confidence score, their generic ingredients, and warnings for any risky drug–drug interactions. When the system isn't sure about a word, it says so instead of guessing.
 
-> 🚧 **Status:** in development. Phase 1 (project setup) is complete. See [PLAN.md](PLAN.md) for the build plan.
+> 🚧 **Status:** in development. Phases 1–2 (setup, data exploration) are complete. See [PLAN.md](PLAN.md) for the build plan.
 
 > ⚠️ **Research demo, not medical advice.** Always confirm medicines and interactions with a doctor or pharmacist.
 
@@ -46,9 +46,17 @@ The key idea: earlier work treats this as closed-set classification over 78 word
 | Handwriting | RxHandBD (Mendeley Data, DOI 10.17632/dsb5r6vskg.3) | 5,578 word images, train/test split | see source |
 | Full pages | Image-to-Text Bilingual Dataset from Medical Prescriptions (Mendeley Data) | End-to-end pipeline test | see source |
 | Drugs | Medicine-Dataset-of-Bangladesh (Hugging Face `ArnobBot/Medicine-Dataset-of-Bangladesh`) | Brand → generic table | MIT |
-| Interactions | DDInter 2.0 (ddinter2.scbdd.com) | 302,516 drug–drug interactions with mechanisms | CC BY-NC-SA 4.0 (non-commercial) |
+| Interactions | DDInter public CSVs (ddinter.scbdd.com) | 170,221 drug pairs over 1,944 drugs, with severity (Major / Moderate / Minor). DDInter 2.0 adds mechanism text | CC BY-NC-SA 4.0 (non-commercial) |
 
-Datasets are **not** committed to this repo. See [data/README.md](data/README.md) for download steps.
+Datasets are **not** committed to this repo. Download them with `python data/download.py` (see [data/README.md](data/README.md)).
+
+### What the data shows ([notebook](notebooks/01_eda.ipynb))
+
+<p align="center"><img src="eval/figures/bd_samples.png" alt="Sample handwritten medicine names from the BD Prescription dataset" width="760"></p>
+
+- **262 of the 449 test words in RxHandBD never appear in training.** A fixed-class model can't read them, which is why this project uses letter-level OCR plus matching against ~14,000 real brand names.
+- **The drug database links cleanly:** all 78 brand classes in the handwriting set exist in it, with matching generics.
+- **Interaction lookup needs name cleaning:** only 34% of generics match DDInter by exact name ("Paracetamol" is "Acetaminophen" there, and salts like "hydrochloride" break matches). Fixing this is Phase 3.
 
 ## Tech stack
 

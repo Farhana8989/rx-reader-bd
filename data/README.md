@@ -22,19 +22,24 @@ data/
 | `rxhandbd/` | Mendeley Data, DOI `10.17632/dsb5r6vskg.3` | 5,578 word crops, 4,463 train / 1,115 test, labels CSV per split |
 | `bilingual_pages/` | Mendeley Data: "Image-to-Text Bilingual Dataset from Medical Prescriptions" | Full pages with Bangla + English transcriptions |
 | `medicine_bd/` | Hugging Face: `ArnobBot/Medicine-Dataset-of-Bangladesh` | `medicine.csv`, `generic.csv`, `indication.csv`, `manufacturer.csv`. MIT |
-| `ddinter/` | https://ddinter2.scbdd.com (Download page) | Drug–drug interactions with mechanism and management text. CC BY-NC-SA 4.0, non-commercial only |
+| `ddinter/` | https://ddinter.scbdd.com (Download page) | 170,221 drug pairs with severity levels. DDInter 2.0 (ddinter2.scbdd.com) adds mechanism and management text. CC BY-NC-SA 4.0, non-commercial only |
 
-## Quick download (where a CLI exists)
+## Download
+
+One command fetches four of the five datasets (about 140 MB) and verifies RxHandBD's checksum:
 
 ```bash
-# Kaggle (needs ~/.kaggle/kaggle.json)
-kaggle datasets download -d mamun1113/doctors-handwritten-prescription-bd-dataset -p data/raw/bd_prescription --unzip
-
-# Hugging Face
-huggingface-cli download ArnobBot/Medicine-Dataset-of-Bangladesh --repo-type dataset --local-dir data/raw/medicine_bd
+python data/download.py
 ```
 
-RxHandBD, the bilingual pages and DDInter are downloaded by hand from their websites.
+| Folder | Source used by the script | Files |
+| --- | --- | --- |
+| `bd_prescription/` | Hugging Face Parquet mirror of the Kaggle set (`lance-format/handwriting-ocr`) | `train/validation/test.parquet`; images are PNG bytes in the `image` column |
+| `rxhandbd/` | Mendeley Data public file `RxHandBD-ML.zip` (SHA-256 checked) | `RxHandBD-ML/Train_Set`, `Test_Set`, `Train_Label.csv`, `Test_Label.csv` |
+| `medicine_bd/` | Hugging Face `ArnobBot/Medicine-Dataset-of-Bangladesh` | 6 CSVs |
+| `ddinter/` | DDInter public downloads, one CSV per ATC group (A, B, D, H, L, M, P, R, V) | columns `DDInterID_A, Drug_A, DDInterID_B, Drug_B, Level` |
+
+The bilingual full-page dataset is downloaded by hand from Mendeley Data; it's needed only in Phase 9.
 
 ## Ethics
 
