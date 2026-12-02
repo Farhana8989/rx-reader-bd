@@ -4,7 +4,7 @@
 
 A phone photo of a handwritten prescription goes in. Out comes a list of the medicines it names, each with a confidence score, their generic ingredients, and warnings for any risky drug–drug interactions. When the system isn't sure about a word, it says so instead of guessing.
 
-> 🚧 **Status:** in development. Phases 1–5 and 7 (setup, data, drug database, baseline, synthetic data, drug matcher) are complete. Phase 6 (TrOCR fine-tuning) is ready to run on a GPU. See [PLAN.md](PLAN.md) for the build plan.
+> 🚧 **Status:** in development. Phases 1–5, 7 and 8 are complete. Phase 6 (TrOCR fine-tuning) is ready to run on a GPU. See [PLAN.md](PLAN.md) for the build plan.
 
 > ⚠️ **Research demo, not medical advice.** Always confirm medicines and interactions with a doctor or pharmacist.
 
@@ -89,6 +89,14 @@ OCR rarely reads a messy word perfectly, so `rxreader.matcher` scores every bran
 | `tablet` | (not a medicine) | |
 
 On simulated OCR errors, matching lifts brand accuracy from 35.6% to 86.8%. Real numbers will come from the Phase 6 TrOCR predictions.
+
+### Knowing when it isn't sure (Phase 8)
+
+A wrong medicine name is worse than no answer, so every word gets a calibrated confidence: the probability that the matched brand is right, learned from validation data. Below the threshold the app says **"Not sure, please confirm with a pharmacist"**. Before giving up, it asks a second reader, a vision-language model (Qwen2.5-VL, or optionally Claude Haiku 5.5). That reader's answer only counts if it agrees with one of the OCR's own candidates, so it can settle a doubt but never invent a new medicine.
+
+<p align="center"><img src="eval/figures/confidence_simulated.png" alt="Reliability diagram and coverage vs accuracy curve" width="760"></p>
+
+The chart above uses simulated OCR errors; the real one comes from the Phase 6 GPU run.
 
 ## Tech stack
 

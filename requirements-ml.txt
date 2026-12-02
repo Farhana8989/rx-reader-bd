@@ -14,3 +14,6 @@ jiwer>=3.0
 wandb>=0.17
 bitsandbytes>=0.43
 paddleocr>=2.8
+
+# Optional: Claude Haiku 5.5 as the Phase 8 second reader (needs an API key; billed per call)
+anthropic

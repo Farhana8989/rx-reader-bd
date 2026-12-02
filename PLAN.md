@@ -74,9 +74,14 @@ GPU phases (4, 6, 8) are run as notebooks on a free Kaggle or Colab T4. The resu
 - [ ] Re-run on real TrOCR predictions once Phase 6 has run on a GPU
 
 ### Phase 8: Confidence + fallback
-- Temperature scaling, reliability diagram
-- Pick the "not sure" threshold from the coverage vs accuracy curve
-- Qwen2.5-VL-7B (4-bit) as a second reader for low-confidence words; compare accuracy, speed and cost (optionally against Claude Haiku 5.5 vision)
+- [x] `rxreader.confidence`: six signals per word (OCR beam share, OCR token confidence, match score, similarity, margin, beam agreement) → logistic calibration (Platt scaling over features) → P(correct)
+- [x] Fitted on validation predictions only; threshold = lowest one reaching 97% validation accuracy (max coverage); reported on test with ECE, Brier, reliability diagram and coverage-vs-accuracy curve
+- [x] Non-brand words count as negatives, so the model learns not to claim a brand for "tablet" or a dose
+- [x] `rxreader.fallback`: second reader for low-confidence words, Qwen2.5-VL-7B (4-bit, free on a T4) or Claude Haiku 5.5 (API, cost tracked). Its answer is trusted only if it agrees with one of the OCR's own candidates, so it can never introduce a new medicine
+- [x] Phase 6 now also saves validation predictions; the Kaggle notebook runs Phases 6, 7 and 8 in one session
+- Simulated OCR errors: ECE 0.036; 51% of words accepted at 96.6% accuracy; 1.75% of words wrongly accepted
+- [ ] Real numbers from the Kaggle run
+- Note: temperature scaling needs per-token logits; calibrating the combined OCR + matcher signals is more useful here because the decision is about the matched brand, not the raw text
 
 ### Phase 9: Full pipeline
 - PaddleOCR detection on full pages → recognise → match → normalise → interactions

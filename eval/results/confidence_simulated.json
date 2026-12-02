@@ -1,0 +1,79 @@
+{
+  "input": "Simulated OCR errors (not real TrOCR output).",
+  "target_accuracy": 0.97,
+  "threshold": 0.8684,
+  "validation": {
+    "words": 1226,
+    "accuracy_if_all_accepted": 0.7349,
+    "coverage": 0.5546,
+    "accuracy_when_accepted": 0.9706,
+    "not_sure_share": 0.4454,
+    "wrong_but_accepted_share": 0.0163,
+    "ece": 0.0251,
+    "brier": 0.0936
+  },
+  "test": {
+    "words": 1891,
+    "accuracy_if_all_accepted": 0.6938,
+    "coverage": 0.5124,
+    "accuracy_when_accepted": 0.9659,
+    "not_sure_share": 0.4876,
+    "wrong_but_accepted_share": 0.0175,
+    "ece": 0.0363,
+    "brier": 0.1116
+  },
+  "test_brand_words_only": {
+    "words": 1487,
+    "accuracy_if_all_accepted": 0.8823,
+    "coverage": 0.6308,
+    "accuracy_when_accepted": 0.9979,
+    "not_sure_share": 0.3692,
+    "wrong_but_accepted_share": 0.0013,
+    "ece": 0.0865,
+    "brier": 0.0794
+  },
+  "feature_weights": {
+    "ocr_share": -0.36,
+    "ocr_conf": 0.26,
+    "match_score": 0.793,
+    "similarity": 0.728,
+    "margin": 1.84,
+    "agreement": 0.203
+  },
+  "calibrator": {
+    "features": [
+      "ocr_share",
+      "ocr_conf",
+      "match_score",
+      "similarity",
+      "margin",
+      "agreement"
+    ],
+    "mean": [
+      0.3436490260567463,
+      0.9804241435562806,
+      0.39411821541251946,
+      0.8680093493692765,
+      0.19804925495787415,
+      0.5797020077508442
+    ],
+    "std": [
+      0.0894900235886405,
+      0.13853751320595203,
+      0.20680768881395692,
+      0.1515162182947831,
+      0.1480798333597776,
+      0.28560185624948675
+    ],
+    "coef": [
+      -0.36017089968467264,
+      0.2604200030666644,
+      0.7928621261679707,
+      0.7279202822060102,
+      1.8397472011090086,
+      0.20264369958188305
+    ],
+    "intercept": 2.5295463855753897,
+    "threshold": 0.8684405970455995
+  }
+}

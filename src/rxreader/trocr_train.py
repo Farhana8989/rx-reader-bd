@@ -10,7 +10,8 @@ Smoke test (CPU):
 Writes:
     models/trocr-rx[-<tag>]/                        best checkpoint (git-ignored)
     eval/results/trocr_<tag>.json                   metrics
-    eval/results/trocr_<tag>_test_predictions.csv   top-5 readings per test image (used by Phase 7)
+    eval/results/trocr_<tag>_test_predictions.csv   top-5 readings per test image (Phases 7-8)
+    eval/results/trocr_<tag>_val_predictions.csv    same for validation (Phase 8 calibration)
     eval/results/trocr_<tag>_history.csv            per-epoch validation CER
 """
 
@@ -221,6 +222,9 @@ def main() -> None:
     res.mkdir(parents=True, exist_ok=True)
     (res / f"trocr_{args.tag}.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     pred.to_csv(res / f"trocr_{args.tag}_test_predictions.csv", index=False)
+    # validation predictions: Phase 8 fits its confidence calibration on these, never on test
+    _, val_pred = evaluate(rec, split["val"], batch=args.batch)
+    val_pred.to_csv(res / f"trocr_{args.tag}_val_predictions.csv", index=False)
     if hist:
         pd.DataFrame(hist).to_csv(res / f"trocr_{args.tag}_history.csv", index=False)
     print(json.dumps(metrics, indent=2))
